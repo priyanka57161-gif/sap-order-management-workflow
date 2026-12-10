@@ -1,0 +1,5 @@
+Delivery_ID,Sales_Order_ID,Customer_ID,Transportation_Mode,Carrier,Freight_Cost,Delivery_Status
+DL-6001,SO-1001,CUST-001,Road,ABC Logistics,2500,Dispatched
+DL-6002,SO-1002,CUST-002,Air,Fast Cargo,5000,In Transit
+DL-6003,SO-1003,CUST-003,Road,City Transport,1500,Delivered
+DL-6004,SO-1004,CUST-004,Rail,National Cargo,3500,Pending
