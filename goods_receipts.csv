@@ -1,0 +1,5 @@
+Goods_Receipt_ID,Purchase_Order_ID,Product_ID,Received_Quantity,Receipt_Date,Receipt_Status
+GR-8001,PO-5001,ROUTER-001,10,2026-12-10,Received
+GR-8002,PO-5002,SWITCH-001,20,2026-12-10,Received
+GR-8003,PO-5003,CABLE-001,200,2026-12-10,Received
+GR-8004,PO-5004,SERVER-001,5,2026-12-10,Received
