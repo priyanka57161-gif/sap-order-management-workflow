@@ -1,0 +1,6 @@
+Product_ID,Product_Name,Category,Unit,Description
+ROUTER-001,Network Router,Networking Hardware,EA,Enterprise network connectivity
+SWITCH-001,Network Switch,Networking Hardware,EA,Network traffic management
+CABLE-001,Fiber Optic Cable,Network Accessories,MTR,Fiber network connectivity
+SERVER-001,Server Hardware,IT Hardware,EA,Enterprise server equipment
+SOFTWARE-001,Software License,Software,EA,Enterprise software license
