@@ -1,0 +1,5 @@
+Customer_Invoice_ID,Sales_Order_ID,Customer_ID,Invoice_Date,Invoice_Amount,Payment_Status
+CI-7001,SO-1001,CUST-001,2026-12-10,60000,Pending
+CI-7002,SO-1002,CUST-002,2026-12-10,80000,Pending
+CI-7003,SO-1003,CUST-003,2026-12-10,15000,Pending
+CI-7004,SO-1004,CUST-004,2026-12-10,150000,Pending
