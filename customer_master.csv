@@ -1,0 +1,5 @@
+Customer_ID,Customer_Name,City,Country,Payment_Terms
+CUST-001,ABC Technologies,Chennai,India,Net 30
+CUST-002,Global Networks,Hyderabad,India,Net 45
+CUST-003,Digital Solutions,Bengaluru,India,Net 30
+CUST-004,Enterprise Systems,Mumbai,India,Net 60
