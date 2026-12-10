@@ -1,0 +1,5 @@
+Supplier_Invoice_ID,Purchase_Order_ID,Supplier_ID,Invoice_Date,Invoice_Amount,Verification_Status
+SI-9001,PO-5001,SUP-001,2026-12-10,100000,Pending
+SI-9002,PO-5002,SUP-002,2026-12-10,130000,Pending
+SI-9003,PO-5003,SUP-003,2026-12-10,24000,Pending
+SI-9004,PO-5004,SUP-004,2026-12-10,340000,Pending
