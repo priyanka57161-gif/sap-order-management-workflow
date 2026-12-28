@@ -1,6 +1,6 @@
-Product_ID,Product_Name,Category,Unit,Description
-ROUTER-001,Network Router,Networking Hardware,EA,Enterprise network connectivity
-SWITCH-001,Network Switch,Networking Hardware,EA,Network traffic management
-CABLE-001,Fiber Optic Cable,Network Accessories,MTR,Fiber network connectivity
-SERVER-001,Server Hardware,IT Hardware,EA,Enterprise server equipment
-SOFTWARE-001,Software License,Software,EA,Enterprise software license
+Product_ID,Product_Name,Category,Unit,Description,Material_Type,Plant_ID,Product_Status,Creation_Date,Effective_Date
+ROUTER-001,Network Router,Networking Hardware,EA,Enterprise network connectivity,Finished Product,PLANT-1001,Active,2026-01-10,2026-01-15
+SWITCH-001,Network Switch,Networking Hardware,EA,Network traffic management,Finished Product,PLANT-1001,Active,2026-01-12,2026-01-17
+CABLE-001,Fiber Optic Cable,Network Accessories,MTR,Fiber network connectivity,Raw Material,PLANT-1002,Active,2026-01-14,2026-01-20
+SERVER-001,Server Hardware,IT Hardware,EA,Enterprise server equipment,Finished Product,PLANT-1002,Active,2026-01-16,2026-01-22
+SOFTWARE-001,Software License,Software,EA,Enterprise software license,Service,PLANT-1001,Active,2026-01-18,2026-01-25
