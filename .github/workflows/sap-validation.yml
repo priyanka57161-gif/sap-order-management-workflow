@@ -1,4 +1,3 @@
-
 name: SAP Order Management Validation and Reporting
 
 on:
@@ -24,18 +23,24 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
       - name: Validate Product and SAP Workflows
         run: python process_validation.py
 
       - name: Generate Product Coordination Reports
         run: python generate_reports.py
 
-      - name: Upload Reports as Artifacts
+      - name: Generate Excel Dashboard
+        run: python generate_excel_dashboard.py
+
+      - name: Upload Reports and Excel Dashboard
         uses: actions/upload-artifact@v4
         with:
           name: sap-product-coordination-reports
-          path: reports/*.csv
+          path: |
+            reports/*.csv
+            reports/*.xlsx
           if-no-files-found: error
           retention-days: 30
-
-
