@@ -1,5 +1,6 @@
 import csv
 from pathlib import Path
+from datetime import datetime
 
 BASE_DIR = Path(__file__).parent
 
@@ -9,6 +10,100 @@ def read_csv(filename):
 
     with open(file_path, newline="", encoding="utf-8") as file:
         return list(csv.DictReader(file))
+
+
+def validate_product_master():
+    products = read_csv("product_master.csv")
+
+    print("\n--- PRODUCT MASTER VALIDATION ---")
+
+    required_fields = [
+        "Product_ID",
+        "Product_Name",
+        "Category",
+        "Unit",
+        "Material_Type",
+        "Plant_ID",
+        "Product_Status",
+        "Creation_Date",
+        "Effective_Date"
+    ]
+
+    valid_units = {"EA", "MTR", "KG", "L", "BOX"}
+    valid_statuses = {"Active", "Inactive", "Blocked"}
+    valid_material_types = {
+        "Raw Material",
+        "Finished Product",
+        "Semi-Finished Product",
+        "Service"
+    }
+
+    product_ids = set()
+    errors = 0
+
+    for row_number, product in enumerate(products, start=2):
+        row_errors = []
+
+        # Mandatory field validation
+        for field in required_fields:
+            if not product.get(field, "").strip():
+                row_errors.append(f"Missing {field}")
+
+        product_id = product.get("Product_ID", "").strip()
+
+        # Duplicate Product ID validation
+        if product_id:
+            if product_id in product_ids:
+                row_errors.append("Duplicate Product ID")
+            else:
+                product_ids.add(product_id)
+
+        # Unit validation
+        unit = product.get("Unit", "").strip()
+        if unit and unit not in valid_units:
+            row_errors.append("Invalid Unit")
+
+        # Product status validation
+        status = product.get("Product_Status", "").strip()
+        if status and status not in valid_statuses:
+            row_errors.append("Invalid Product Status")
+
+        # Material type validation
+        material_type = product.get("Material_Type", "").strip()
+        if material_type and material_type not in valid_material_types:
+            row_errors.append("Invalid Material Type")
+
+        # Date validation
+        creation_date = product.get("Creation_Date", "").strip()
+        effective_date = product.get("Effective_Date", "").strip()
+
+        try:
+            created = datetime.strptime(creation_date, "%Y-%m-%d")
+            effective = datetime.strptime(effective_date, "%Y-%m-%d")
+
+            if effective < created:
+                row_errors.append("Effective Date is before Creation Date")
+
+        except ValueError:
+            row_errors.append("Invalid Date Format (use YYYY-MM-DD)")
+
+        if row_errors:
+            errors += len(row_errors)
+            print(f"Row {row_number} ({product_id}): FAILED")
+            for error in row_errors:
+                print(f"  - {error}")
+        else:
+            print(f"Row {row_number} ({product_id}): VALID")
+
+    print("\nProduct Master Summary")
+    print(f"Total Products: {len(products)}")
+    print(f"Unique Product IDs: {len(product_ids)}")
+    print(f"Validation Errors: {errors}")
+
+    if errors == 0:
+        print("Product Master Data Quality: PASSED")
+    else:
+        print("Product Master Data Quality: FAILED")
 
 
 def validate_p2p():
@@ -113,6 +208,6 @@ def validate_o2c():
 
 
 if __name__ == "__main__":
+    validate_product_master()
     validate_p2p()
     validate_o2c()
-    
