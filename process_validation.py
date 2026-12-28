@@ -12,6 +12,10 @@ def read_csv(filename):
         return list(csv.DictReader(file))
 
 
+def parse_date(value):
+    return datetime.strptime(value.strip(), "%Y-%m-%d")
+
+
 def validate_product_master():
     products = read_csv("product_master.csv")
     print("\n--- PRODUCT MASTER VALIDATION ---")
@@ -41,11 +45,10 @@ def validate_product_master():
 
         product_id = product.get("Product_ID", "").strip()
 
-        if product_id:
-            if product_id in product_ids:
-                row_errors.append("Duplicate Product ID")
-            else:
-                product_ids.add(product_id)
+        if product_id in product_ids:
+            row_errors.append("Duplicate Product ID")
+        elif product_id:
+            product_ids.add(product_id)
 
         unit = product.get("Unit", "").strip()
         if unit and unit not in valid_units:
@@ -55,21 +58,16 @@ def validate_product_master():
         if status and status not in valid_statuses:
             row_errors.append("Invalid Product Status")
 
-        material_type = product.get("Material_Type", "").strip()
-        if material_type and material_type not in valid_material_types:
+        material = product.get("Material_Type", "").strip()
+        if material and material not in valid_material_types:
             row_errors.append("Invalid Material Type")
 
         try:
-            created = datetime.strptime(
-                product.get("Creation_Date", ""), "%Y-%m-%d"
-            )
-            effective = datetime.strptime(
-                product.get("Effective_Date", ""), "%Y-%m-%d"
-            )
+            created = parse_date(product.get("Creation_Date", ""))
+            effective = parse_date(product.get("Effective_Date", ""))
 
             if effective < created:
                 row_errors.append("Effective Date before Creation Date")
-
         except ValueError:
             row_errors.append("Invalid Date Format")
 
@@ -137,16 +135,11 @@ def validate_npi_requests():
             row_errors.append("Invalid Current Stage")
 
         try:
-            requested = datetime.strptime(
-                request.get("Request_Date", ""), "%Y-%m-%d"
-            )
-            launch = datetime.strptime(
-                request.get("Target_Launch_Date", ""), "%Y-%m-%d"
-            )
+            requested = parse_date(request.get("Request_Date", ""))
+            launch = parse_date(request.get("Target_Launch_Date", ""))
 
             if launch < requested:
                 row_errors.append("Launch Date before Request Date")
-
         except ValueError:
             row_errors.append("Invalid Date Format")
 
@@ -220,16 +213,11 @@ def validate_product_changes():
             row_errors.append("Approved By is required")
 
         try:
-            requested = datetime.strptime(
-                change.get("Request_Date", ""), "%Y-%m-%d"
-            )
-            effective = datetime.strptime(
-                change.get("Effective_Date", ""), "%Y-%m-%d"
-            )
+            requested = parse_date(change.get("Request_Date", ""))
+            effective = parse_date(change.get("Effective_Date", ""))
 
             if effective < requested:
                 row_errors.append("Effective Date before Request Date")
-
         except ValueError:
             row_errors.append("Invalid Date Format")
 
@@ -244,12 +232,98 @@ def validate_product_changes():
     print(f"Product Change Errors: {errors}")
     print("Product Change Data Quality:",
           "PASSED" if errors == 0 else "FAILED")
+
+
+def validate_approval_workflow():
+    approvals = read_csv("approval_workflow.csv")
+    npi_requests = read_csv("npi_requests.csv")
+    product_changes = read_csv("product_change_requests.csv")
+
+    print("\n--- APPROVAL WORKFLOW VALIDATION ---")
+
+    required_fields = [
+        "Approval_ID", "Request_Type", "Request_ID",
+        "Approval_Level", "Assigned_To", "Approval_Status",
+        "Decision_Date", "Comments"
+    ]
+
+    valid_types = {"NPI", "Product Change"}
+    valid_statuses = {"Pending", "Approved", "Rejected"}
+
+    npi_ids = {
+        row["NPI_Request_ID"].strip()
+        for row in npi_requests
+    }
+    change_ids = {
+        row["Change_Request_ID"].strip()
+        for row in product_changes
+    }
+
+    approval_ids = set()
+    errors = 0
+
+    for row_number, approval in enumerate(approvals, start=2):
+        row_errors = []
+
+        for field in required_fields:
+            if not approval.get(field, "").strip():
+                if field not in {"Decision_Date", "Comments"}:
+                    row_errors.append(f"Missing {field}")
+
+        approval_id = approval.get("Approval_ID", "").strip()
+        request_type = approval.get("Request_Type", "").strip()
+        request_id = approval.get("Request_ID", "").strip()
+        status = approval.get("Approval_Status", "").strip()
+        decision_date = approval.get("Decision_Date", "").strip()
+
+        if approval_id in approval_ids:
+            row_errors.append("Duplicate Approval ID")
+        elif approval_id:
+            approval_ids.add(approval_id)
+
+        if request_type not in valid_types:
+            row_errors.append("Invalid Request Type")
+        elif request_type == "NPI" and request_id not in npi_ids:
+            row_errors.append("Unknown NPI Request ID")
+        elif request_type == "Product Change" and request_id not in change_ids:
+            row_errors.append("Unknown Product Change Request ID")
+
+        if status not in valid_statuses:
+            row_errors.append("Invalid Approval Status")
+
+        if status in {"Approved", "Rejected"} and not decision_date:
+            row_errors.append("Decision Date required for completed decisions")
+
+        if status == "Pending" and decision_date:
+            row_errors.append("Pending approval must not have Decision Date")
+
+        if decision_date:
+            try:
+                parse_date(decision_date)
+            except ValueError:
+                row_errors.append("Invalid Decision Date Format")
+
+        if row_errors:
+            errors += len(row_errors)
+            print(f"Row {row_number} ({approval_id}): FAILED")
+            for error in row_errors:
+                print(f"  - {error}")
+        else:
+            print(f"Row {row_number} ({approval_id}): VALID")
+
+    print(f"Approval Workflow Errors: {errors}")
+    print("Approval Workflow Data Quality:",
+          "PASSED" if errors == 0 else "FAILED")
+
+
 def validate_p2p():
     purchase_orders = read_csv("purchase_orders.csv")
     goods_receipts = read_csv("goods_receipts.csv")
     supplier_invoices = read_csv("supplier_invoices.csv")
 
     print("\n--- SAP MM: P2P VALIDATION ---")
+
+    errors = 0
 
     for po in purchase_orders:
         po_id = po["Purchase_Order_ID"]
@@ -268,6 +342,7 @@ def validate_p2p():
 
         if receipt is None or invoice is None:
             print(f"{po_id}: MISSING RECORD")
+            errors += 1
             continue
 
         supplier_match = invoice["Supplier_ID"] == po["Supplier_ID"]
@@ -282,6 +357,7 @@ def validate_p2p():
         if all((supplier_match, product_match, quantity_match, amount_match)):
             print(f"{po_id}: Three-way verification - MATCH")
         else:
+            errors += 1
             print(f"{po_id}: VERIFICATION FAILED")
             if not supplier_match:
                 print("  - Supplier mismatch")
@@ -292,6 +368,9 @@ def validate_p2p():
             if not amount_match:
                 print("  - Invoice amount mismatch")
 
+    print(f"P2P Errors: {errors}")
+    print("P2P Data Quality:", "PASSED" if errors == 0 else "FAILED")
+
 
 def validate_o2c():
     sales_orders = read_csv("sales_orders.csv")
@@ -299,6 +378,8 @@ def validate_o2c():
     deliveries = read_csv("delivery_logistics.csv")
 
     print("\n--- SAP SD: O2C VALIDATION ---")
+
+    errors = 0
 
     for order in sales_orders:
         order_id = order["Sales_Order_ID"]
@@ -317,6 +398,7 @@ def validate_o2c():
 
         if invoice is None or delivery is None:
             print(f"{order_id}: MISSING RECORD")
+            errors += 1
             continue
 
         customer_match = (
@@ -331,17 +413,21 @@ def validate_o2c():
         if customer_match and amount_match:
             print(f"{order_id}: Order and invoice - MATCH")
         else:
+            errors += 1
             print(f"{order_id}: VERIFICATION FAILED")
             if not customer_match:
                 print("  - Customer mismatch")
             if not amount_match:
                 print("  - Invoice amount mismatch")
 
+    print(f"O2C Errors: {errors}")
+    print("O2C Data Quality:", "PASSED" if errors == 0 else "FAILED")
+
 
 if __name__ == "__main__":
     validate_product_master()
     validate_npi_requests()
     validate_product_changes()
+    validate_approval_workflow()
     validate_p2p()
     validate_o2c()
-
