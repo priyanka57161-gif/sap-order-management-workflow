@@ -1,0 +1,9 @@
+Approval_ID,Request_Type,Request_ID,Approval_Level,Assigned_To,Approval_Status,Decision_Date,Comments
+APR-001,NPI,NPI-001,R&D Review,R&D Manager,Pending,,Awaiting technical review
+APR-002,NPI,NPI-002,Quality Review,Quality Manager,Approved,2026-12-22,Quality requirements verified
+APR-003,NPI,NPI-003,Regulatory Review,Regulatory Manager,Pending,,Awaiting regulatory approval
+APR-004,NPI,NPI-004,Request Review,Product Manager,Rejected,2026-12-24,Request requires revision
+APR-005,Product Change,PCR-001,Specification Review,Engineering Manager,Pending,,Awaiting specification review
+APR-006,Product Change,PCR-002,Master Data Review,Product Manager,Approved,2026-12-23,Description change approved
+APR-007,Product Change,PCR-003,Material Review,Engineering Manager,Pending,,Awaiting material review
+APR-008,Product Change,PCR-004,Operations Review,Operations Manager,Rejected,2026-12-25,Change request rejected
