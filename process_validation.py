@@ -14,7 +14,6 @@ def read_csv(filename):
 
 def validate_product_master():
     products = read_csv("product_master.csv")
-
     print("\n--- PRODUCT MASTER VALIDATION ---")
 
     required_fields = [
@@ -60,18 +59,19 @@ def validate_product_master():
         if material_type and material_type not in valid_material_types:
             row_errors.append("Invalid Material Type")
 
-        creation_date = product.get("Creation_Date", "").strip()
-        effective_date = product.get("Effective_Date", "").strip()
-
         try:
-            created = datetime.strptime(creation_date, "%Y-%m-%d")
-            effective = datetime.strptime(effective_date, "%Y-%m-%d")
+            created = datetime.strptime(
+                product.get("Creation_Date", ""), "%Y-%m-%d"
+            )
+            effective = datetime.strptime(
+                product.get("Effective_Date", ""), "%Y-%m-%d"
+            )
 
             if effective < created:
-                row_errors.append("Effective Date is before Creation Date")
+                row_errors.append("Effective Date before Creation Date")
 
         except ValueError:
-            row_errors.append("Invalid Date Format (use YYYY-MM-DD)")
+            row_errors.append("Invalid Date Format")
 
         if row_errors:
             errors += len(row_errors)
@@ -81,50 +81,30 @@ def validate_product_master():
         else:
             print(f"Row {row_number} ({product_id}): VALID")
 
-    print("\nProduct Master Summary")
-    print(f"Total Products: {len(products)}")
-    print(f"Unique Product IDs: {len(product_ids)}")
-    print(f"Validation Errors: {errors}")
-    print("Product Master Data Quality: " +
-          ("PASSED" if errors == 0 else "FAILED"))
+    print(f"Product Master Errors: {errors}")
+    print("Product Master Data Quality:",
+          "PASSED" if errors == 0 else "FAILED")
 
 
 def validate_npi_requests():
     requests = read_csv("npi_requests.csv")
-
-    print("\n--- NEW PRODUCT INTRODUCTION (NPI) VALIDATION ---")
+    print("\n--- NPI REQUEST VALIDATION ---")
 
     required_fields = [
-        "NPI_Request_ID",
-        "Product_Name",
-        "Category",
-        "Material_Type",
-        "Requested_By",
-        "Request_Date",
-        "Plant_ID",
-        "Target_Launch_Date",
-        "Approval_Status",
-        "Current_Stage"
+        "NPI_Request_ID", "Product_Name", "Category",
+        "Material_Type", "Requested_By", "Request_Date",
+        "Plant_ID", "Target_Launch_Date",
+        "Approval_Status", "Current_Stage"
     ]
 
     valid_material_types = {
-        "Raw Material",
-        "Finished Product",
-        "Semi-Finished Product",
-        "Service"
+        "Raw Material", "Finished Product",
+        "Semi-Finished Product", "Service"
     }
-
-    valid_approval_statuses = {
-        "Pending", "Approved", "Rejected"
-    }
-
+    valid_statuses = {"Pending", "Approved", "Rejected"}
     valid_stages = {
-        "Request Review",
-        "R&D Review",
-        "Quality Review",
-        "Regulatory Review",
-        "Approved",
-        "Rejected"
+        "Request Review", "R&D Review", "Quality Review",
+        "Regulatory Review", "Approved", "Rejected"
     }
 
     request_ids = set()
@@ -139,38 +119,36 @@ def validate_npi_requests():
 
         request_id = request.get("NPI_Request_ID", "").strip()
 
-        if request_id:
-            if request_id in request_ids:
-                row_errors.append("Duplicate NPI Request ID")
-            else:
-                request_ids.add(request_id)
+        if request_id in request_ids:
+            row_errors.append("Duplicate NPI Request ID")
+        elif request_id:
+            request_ids.add(request_id)
 
-        material_type = request.get("Material_Type", "").strip()
-        if material_type and material_type not in valid_material_types:
+        material = request.get("Material_Type", "").strip()
+        if material and material not in valid_material_types:
             row_errors.append("Invalid Material Type")
 
-        approval_status = request.get("Approval_Status", "").strip()
-        if approval_status and approval_status not in valid_approval_statuses:
+        status = request.get("Approval_Status", "").strip()
+        if status and status not in valid_statuses:
             row_errors.append("Invalid Approval Status")
 
-        current_stage = request.get("Current_Stage", "").strip()
-        if current_stage and current_stage not in valid_stages:
+        stage = request.get("Current_Stage", "").strip()
+        if stage and stage not in valid_stages:
             row_errors.append("Invalid Current Stage")
 
-        request_date = request.get("Request_Date", "").strip()
-        launch_date = request.get("Target_Launch_Date", "").strip()
-
         try:
-            requested = datetime.strptime(request_date, "%Y-%m-%d")
-            launch = datetime.strptime(launch_date, "%Y-%m-%d")
+            requested = datetime.strptime(
+                request.get("Request_Date", ""), "%Y-%m-%d"
+            )
+            launch = datetime.strptime(
+                request.get("Target_Launch_Date", ""), "%Y-%m-%d"
+            )
 
             if launch < requested:
-                row_errors.append(
-                    "Target Launch Date is before Request Date"
-                )
+                row_errors.append("Launch Date before Request Date")
 
         except ValueError:
-            row_errors.append("Invalid Date Format (use YYYY-MM-DD)")
+            row_errors.append("Invalid Date Format")
 
         if row_errors:
             errors += len(row_errors)
@@ -180,14 +158,92 @@ def validate_npi_requests():
         else:
             print(f"Row {row_number} ({request_id}): VALID")
 
-    print("\nNPI Request Summary")
-    print(f"Total NPI Requests: {len(requests)}")
-    print(f"Unique NPI Request IDs: {len(request_ids)}")
-    print(f"Validation Errors: {errors}")
-    print("NPI Data Quality: " +
-          ("PASSED" if errors == 0 else "FAILED"))
+    print(f"NPI Validation Errors: {errors}")
+    print("NPI Data Quality:",
+          "PASSED" if errors == 0 else "FAILED")
 
 
+def validate_product_changes():
+    changes = read_csv("product_change_requests.csv")
+    products = read_csv("product_master.csv")
+
+    print("\n--- PRODUCT CHANGE MANAGEMENT VALIDATION ---")
+
+    required_fields = [
+        "Change_Request_ID", "Product_ID", "Change_Type",
+        "Change_Description", "Requested_By", "Request_Date",
+        "Approval_Status", "Effective_Date"
+    ]
+
+    valid_change_types = {
+        "Specification Update", "Description Change",
+        "Material Change", "Plant Change"
+    }
+    valid_statuses = {"Pending", "Approved", "Rejected"}
+
+    product_ids = {
+        product["Product_ID"].strip()
+        for product in products
+    }
+
+    change_ids = set()
+    errors = 0
+
+    for row_number, change in enumerate(changes, start=2):
+        row_errors = []
+
+        for field in required_fields:
+            if not change.get(field, "").strip():
+                row_errors.append(f"Missing {field}")
+
+        change_id = change.get("Change_Request_ID", "").strip()
+        product_id = change.get("Product_ID", "").strip()
+
+        if change_id in change_ids:
+            row_errors.append("Duplicate Change Request ID")
+        elif change_id:
+            change_ids.add(change_id)
+
+        if product_id and product_id not in product_ids:
+            row_errors.append("Unknown Product ID")
+
+        change_type = change.get("Change_Type", "").strip()
+        if change_type and change_type not in valid_change_types:
+            row_errors.append("Invalid Change Type")
+
+        status = change.get("Approval_Status", "").strip()
+        if status and status not in valid_statuses:
+            row_errors.append("Invalid Approval Status")
+
+        approved_by = change.get("Approved_By", "").strip()
+        if status == "Approved" and not approved_by:
+            row_errors.append("Approved By is required")
+
+        try:
+            requested = datetime.strptime(
+                change.get("Request_Date", ""), "%Y-%m-%d"
+            )
+            effective = datetime.strptime(
+                change.get("Effective_Date", ""), "%Y-%m-%d"
+            )
+
+            if effective < requested:
+                row_errors.append("Effective Date before Request Date")
+
+        except ValueError:
+            row_errors.append("Invalid Date Format")
+
+        if row_errors:
+            errors += len(row_errors)
+            print(f"Row {row_number} ({change_id}): FAILED")
+            for error in row_errors:
+                print(f"  - {error}")
+        else:
+            print(f"Row {row_number} ({change_id}): VALID")
+
+    print(f"Product Change Errors: {errors}")
+    print("Product Change Data Quality:",
+          "PASSED" if errors == 0 else "FAILED")
 def validate_p2p():
     purchase_orders = read_csv("purchase_orders.csv")
     goods_receipts = read_csv("goods_receipts.csv")
@@ -232,7 +288,7 @@ def validate_p2p():
             if not product_match:
                 print("  - Product mismatch")
             if not quantity_match:
-                print("  - Goods receipt quantity mismatch")
+                print("  - Quantity mismatch")
             if not amount_match:
                 print("  - Invoice amount mismatch")
 
@@ -285,5 +341,7 @@ def validate_o2c():
 if __name__ == "__main__":
     validate_product_master()
     validate_npi_requests()
+    validate_product_changes()
     validate_p2p()
     validate_o2c()
+
