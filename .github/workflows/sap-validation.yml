@@ -1,4 +1,5 @@
-name: SAP Order Management Validation
+
+name: SAP Order Management Validation and Reporting
 
 on:
   push:
@@ -10,8 +11,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  validate:
-    name: Validate SAP Workflows
+  validate-and-report:
+    name: Validate Workflows and Generate Reports
     runs-on: ubuntu-latest
 
     steps:
@@ -23,6 +24,18 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run Product Master, P2P and O2C Validation
+      - name: Validate Product and SAP Workflows
         run: python process_validation.py
+
+      - name: Generate Product Coordination Reports
+        run: python generate_reports.py
+
+      - name: Upload Reports as Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sap-product-coordination-reports
+          path: reports/*.csv
+          if-no-files-found: error
+          retention-days: 30
+
 
