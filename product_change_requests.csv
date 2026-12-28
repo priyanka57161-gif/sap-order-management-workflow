@@ -1,0 +1,5 @@
+Change_Request_ID,Product_ID,Change_Type,Change_Description,Requested_By,Request_Date,Approval_Status,Approved_By,Effective_Date
+PCR-001,ROUTER-001,Specification Update,Updated network performance specifications,Product Team,2026-12-20,Pending,,2027-01-15
+PCR-002,SWITCH-001,Description Change,Updated product description,Master Data Team,2026-12-21,Approved,Product Manager,2027-01-20
+PCR-003,CABLE-001,Material Change,Updated raw material specification,Engineering Team,2026-12-22,Pending,,2027-02-01
+PCR-004,SERVER-001,Plant Change,Updated manufacturing plant details,Operations Team,2026-12-23,Rejected,Operations Manager,2027-02-10
