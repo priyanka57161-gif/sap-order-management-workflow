@@ -1,0 +1,5 @@
+NPI_Request_ID,Product_Name,Category,Material_Type,Requested_By,Request_Date,Plant_ID,Target_Launch_Date,Approval_Status,Current_Stage
+NPI-001,Industrial Cleaning Solution,Chemicals,Finished Product,Product Team,2026-12-20,PLANT-1001,2027-02-15,Pending,R&D Review
+NPI-002,Water Treatment Additive,Water Treatment,Raw Material,Research Team,2026-12-21,PLANT-1002,2027-03-01,Approved,Quality Review
+NPI-003,Industrial Coating Agent,Specialty Chemicals,Finished Product,Product Team,2026-12-22,PLANT-1001,2027-03-15,Pending,Regulatory Review
+NPI-004,Process Improvement Chemical,Process Chemicals,Semi-Finished Product,Operations Team,2026-12-23,PLANT-1002,2027-04-01,Rejected,Request Review
